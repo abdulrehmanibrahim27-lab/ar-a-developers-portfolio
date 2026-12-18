@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://abdulrehmanibrahim27-lab.github.io/ar-a-developers-portfolio/sitemap.xml
