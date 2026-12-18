@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AR &amp; A Bakery — Freshly Baked, Every Day</title>
+<meta name="description" content="AR & A Bakery — Fresh breads, cakes, pastries, cookies and desserts. Scrollytelling bakery experience. Order online (COD).">
+<style>
+:root{--cream:#F7EBDD;--dark:#493025;--caramel:#C88752;--peach:#E8C9A6;--rust:#A64B36;--white:#FFF9F1;--brown:#79543B;--sand:#DDBB83;--ink:#2B1B14}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;overflow-x:hidden}
+a{color:var(--rust)}
+header{position:fixed;top:0;left:0;right:0;z-index:90;background:rgba(247,235,221,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--sand)}
+.nav{max-width:1200px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+.logo-svg{width:56px;height:56px;flex:none;filter:drop-shadow(0 2px 6px rgba(43,27,20,.25))}
+.brand{flex:1;min-width:140px}.brand b{font-size:20px;color:var(--dark);letter-spacing:1px}.brand span{display:block;color:var(--rust);font-size:11px;letter-spacing:3px;font-weight:700}
+.btn{background:var(--dark);color:var(--cream);border:0;padding:10px 18px;border-radius:999px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.rust{background:var(--rust);color:#fff}.btn.gold{background:var(--caramel);color:var(--ink)}.btn.ghost{background:transparent;color:var(--dark);border:1px solid var(--dark)}.btn.green{background:#2e7d32;color:#fff}
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;background:linear-gradient(180deg,var(--cream),var(--peach));padding-top:70px}
+#three-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.hero-inner{position:relative;z-index:2;max-width:1200px;margin:auto;padding:40px 16px;display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center}
+.hero h1{font-size:clamp(42px,7vw,84px);line-height:.95;color:var(--dark)}.hero h1 em{color:var(--rust);font-style:normal}
+.hero p.lead{font-size:19px;color:var(--brown);margin:16px 0}
+.hero-img{border-radius:24px;overflow:hidden;box-shadow:0 20px 50px rgba(43,27,20,.25);border:6px solid var(--white)}
+.hero-img img{width:100%;height:480px;object-fit:cover;display:block}
+
+.cake-stage{position:relative}
+.cake-slices{display:flex;height:480px;border-radius:24px;overflow:visible;box-shadow:0 20px 50px rgba(43,27,20,.25);border:6px solid var(--white);background:var(--white)}
+.slice{flex:1;background-image:url('https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=80');background-size:400% 100%;background-repeat:no-repeat;will-change:transform,opacity}
+.slice-1{background-position:0% center;border-radius:18px 0 0 18px}
+.slice-2{background-position:33.333% center}
+.slice-3{background-position:66.666% center}
+.slice-4{background-position:100% center;border-radius:0 18px 18px 0}
+.cake-caption{text-align:center;color:var(--brown);font-weight:700;margin-top:10px}
+.scroll-hint{text-align:center;color:var(--rust);font-weight:800;letter-spacing:2px;margin-top:6px;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@media(max-width:820px){.cake-slices{height:320px}}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.chip{background:var(--white);border:1px solid var(--sand);border-radius:999px;padding:6px 12px;font-size:14px}
+section{max-width:1200px;margin:auto;padding:64px 16px}
+.story{background:var(--dark);color:var(--cream);max-width:none}
+.story-inner{max-width:1200px;margin:auto;padding:64px 16px}
+.story h2,.story .step h3{color:var(--cream)}.story p{color:var(--peach)}
+h2{font-size:clamp(30px,4vw,44px);color:var(--dark);line-height:1.1;margin-bottom:12px}
+.kicker{color:var(--rust);font-weight:800;letter-spacing:3px;text-transform:uppercase;font-size:13px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:28px}
+.step{background:rgba(255,249,241,.08);border:1px solid rgba(221,187,131,.4);border-radius:18px;padding:20px}
+.step b.num{font-size:42px;color:var(--sand)}
+.search{width:100%;padding:13px 16px;border:1px solid var(--sand);border-radius:12px;font-size:16px;background:var(--white);margin:12px 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 20px;position:sticky;top:70px;z-index:20;background:var(--cream);padding:8px 0}
+.tab{padding:8px 14px;border-radius:999px;border:1px solid var(--dark);background:var(--white);color:var(--dark);cursor:pointer;font-weight:600}
+.tab.active{background:var(--dark);color:var(--cream)}
+.cat-title{font-size:28px;color:var(--dark);margin:32px 0 4px}.cat-note{color:var(--brown);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.card{background:var(--white);border:1px solid var(--sand);border-radius:20px;overflow:hidden;box-shadow:0 6px 20px rgba(43,27,20,.08)}
+.card-img{height:190px;overflow:hidden}.card-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.card:hover .card-img img{transform:scale(1.06)}
+.card-body{padding:16px}.card-body h4{font-size:18px;color:var(--dark)}.card-body p{color:var(--brown);font-size:14px;margin:6px 0 12px;min-height:42px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.price{color:var(--rust);font-weight:800;font-size:18px}
+select{padding:8px;border:1px solid var(--sand);border-radius:8px;background:var(--white)}
+form label{display:block;font-weight:600;margin:10px 0 4px;color:var(--dark)}
+form input,form select,form textarea{width:100%;padding:11px;border:1px solid var(--sand);border-radius:10px;font-size:15px;background:var(--white)}
+.note{background:var(--white);border:1px solid var(--sand);border-radius:12px;padding:12px 14px;margin:12px 0}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,94vw);background:var(--white);z-index:100;box-shadow:-4px 0 20px rgba(0,0,0,.2);padding:18px;overflow:auto;display:none}
+.drawer.open{display:block}.overlay{position:fixed;inset:0;background:rgba(43,27,20,.45);z-index:99;display:none}.overlay.open{display:block}
+.cartitem{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee}
+.qty button{width:28px;height:28px;border-radius:50%;border:1px solid #ccc;background:#fff;cursor:pointer;font-weight:700}
+footer{background:var(--ink);color:var(--cream);padding:32px 16px;text-align:center}
+@media(max-width:820px){.hero-inner{grid-template-columns:1fr}.hero-img img{height:300px}}
+</style>
+</head>
+<body>
+<header><div class="nav">
+<svg class="logo-svg" viewBox="0 0 100 100" role="img" aria-label="AR and A Bakery logo"><circle cx="50" cy="50" r="48" fill="#493025" stroke="#C88752" stroke-width="3"/><path d="M28 62 Q50 28 72 62" fill="none" stroke="#DDBB83" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="42" r="6" fill="#A64B36"/><text x="50" y="76" text-anchor="middle" fill="#F7EBDD" font-size="22" font-weight="800" font-family="Georgia, serif">A&amp;A</text><text x="50" y="88" text-anchor="middle" fill="#DDBB83" font-size="8" letter-spacing="3" font-family="Arial, sans-serif">BAKERY</text></svg>
+<div class="brand"><b>AR &amp; A BAKERY</b><span>FRESHLY BAKED, EVERY DAY</span></div>
+<a href="tel:+923216028564">📞 0321-6028564</a>
+<button class="btn rust" onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
+</div></header>
+
+<section class="hero">
+<canvas id="three-canvas"></canvas>
+<div class="hero-inner">
+<div>
+<p class="kicker">✦ Faisalabad • Since today, baked daily</p>
+<h1>Freshly Baked,<br><em>Every Day.</em></h1>
+<p class="lead">Warm breads at sunrise. Cakes for birthdays. Croissants that flake. This is AR &amp; A Bakery — scroll down and taste with your eyes first.</p>
+<div class="chips"><span class="chip">🕐 8 AM – 10 PM</span><span class="chip">💰 Min Rs 500</span><span class="chip">🚚 Free over Rs 2,000</span><span class="chip">💵 COD</span></div>
+<a class="btn rust" href="#menu">See Menu ↓</a>
+<a class="btn ghost" href="#custom-cake">Custom Cake</a>
+</div>
+<div class="cake-stage" id="cakeStage">
+<div class="cake-slices" id="cakeSlices">
+<div class="slice slice-1"></div><div class="slice slice-2"></div><div class="slice slice-3"></div><div class="slice slice-4"></div>
+</div>
+<p class="cake-caption">🍰 Chocolate Fudge Cake — fresh from the oven</p>
+<p class="scroll-hint">SCROLL TO CUT THE CAKE ↓</p>
+</div>
+</div>
+</section>
+
+<div class="story"><div class="story-inner">
+<p class="kicker">Our story, in four bites</p>
+<h2>From oven<br>to your door.</h2>
+<div class="steps">
+<div class="step reveal"><b class="num">01</b><h3>Mix</h3><p>Flour, butter, eggs — measured by hand, every morning at 5 AM.</p></div>
+<div class="step reveal"><b class="num">02</b><h3>Bake</h3><p>Slow-baked in small batches, so nothing sits stale on a shelf.</p></div>
+<div class="step reveal"><b class="num">03</b><h3>Decorate</h3><p>Cakes finished to order — your flavour, your message, your day.</p></div>
+<div class="step reveal"><b class="num">04</b><h3>Deliver</h3><p>Hot and fresh in 30–45 minutes, COD, across Faisalabad.</p></div>
+</div>
+</div></div>
+
+<main id="menu">
+<p class="kicker">The menu</p>
+<h2>What are you<br>craving today?</h2>
+<input class="search" id="search" placeholder="Search menu… e.g. Chocolate Cake, Croissant, Cookies" oninput="renderMenu()">
+<div class="tabs" id="tabs"></div>
+<div id="menuList"><section class="menu-cat" data-cat="Fresh Breads"><h3 class="cat-title reveal">Fresh Breads</h3><p class="cat-note reveal">Baked fresh every morning</p><div class="grid"><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80" alt="White Bread Loaf" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>White Bread Loaf</h4><p>Soft white sandwich bread, 800g loaf.</p><div class="row"><span class="price">Rs 220</span><button class="btn" onclick="addToCart('White Bread Loaf', 'Fresh Breads', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80" alt="Whole Wheat Bread" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Whole Wheat Bread</h4><p>Healthy whole wheat loaf, high fibre.</p><div class="row"><span class="price">Rs 260</span><button class="btn" onclick="addToCart('Whole Wheat Bread', 'Fresh Breads', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80" alt="Milk Bread" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Milk Bread</h4><p>Soft, slightly sweet milk bread.</p><div class="row"><span class="price">Rs 280</span><button class="btn" onclick="addToCart('Milk Bread', 'Fresh Breads', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80" alt="Garlic Bread" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Garlic Bread</h4><p>Toasted bread with garlic butter and herbs.</p><div class="row"><span class="price">Rs 350</span><button class="btn" onclick="addToCart('Garlic Bread', 'Fresh Breads', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80" alt="Baguette" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Baguette</h4><p>Crusty French baguette, baked fresh.</p><div class="row"><span class="price">Rs 300</span><button class="btn" onclick="addToCart('Baguette', 'Fresh Breads', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80" alt="Burger Buns (Pack of 4)" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Burger Buns (Pack of 4)</h4><p>Soft sesame burger buns, pack of 4.</p><div class="row"><span class="price">Rs 320</span><button class="btn" onclick="addToCart('Burger Buns (Pack of 4)', 'Fresh Breads', 0)">Add +</button></div></div></article></div></section><section class="menu-cat" data-cat="Cakes"><h3 class="cat-title reveal">Cakes</h3><p class="cat-note reveal">Order 1 day ahead for custom cakes</p><div class="grid"><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80" alt="Chocolate Fudge Cake" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Chocolate Fudge Cake</h4><p>Rich chocolate sponge with fudge frosting.</p><div class="row"><span class="price">From Rs 1,200</span><select id="sel-ChocolateFudgeCake"><option value="0">1 pound — Rs 1,200</option><option value="1">2 pound — Rs 2,200</option><option value="2">3 pound — Rs 3,200</option></select><button class="btn" onclick="addToCart('Chocolate Fudge Cake', 'Cakes', document.getElementById('sel-ChocolateFudgeCake').value)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=800&q=80" alt="Vanilla Cream Cake" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Vanilla Cream Cake</h4><p>Light vanilla sponge with fresh cream.</p><div class="row"><span class="price">From Rs 1,100</span><select id="sel-VanillaCreamCake"><option value="0">1 pound — Rs 1,100</option><option value="1">2 pound — Rs 2,000</option><option value="2">3 pound — Rs 2,900</option></select><button class="btn" onclick="addToCart('Vanilla Cream Cake', 'Cakes', document.getElementById('sel-VanillaCreamCake').value)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=800&q=80" alt="Strawberry Cake" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Strawberry Cake</h4><p>Strawberry cream cake with fresh strawberries.</p><div class="row"><span class="price">From Rs 1,400</span><select id="sel-StrawberryCake"><option value="0">1 pound — Rs 1,400</option><option value="1">2 pound — Rs 2,600</option><option value="2">3 pound — Rs 3,800</option></select><button class="btn" onclick="addToCart('Strawberry Cake', 'Cakes', document.getElementById('sel-StrawberryCake').value)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1586788680434-30d324b2d46f?auto=format&fit=crop&w=800&q=80" alt="Red Velvet Cake" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Red Velvet Cake</h4><p>Classic red velvet with cream cheese frosting.</p><div class="row"><span class="price">From Rs 1,600</span><select id="sel-RedVelvetCake"><option value="0">1 pound — Rs 1,600</option><option value="1">2 pound — Rs 3,000</option><option value="2">3 pound — Rs 4,400</option></select><button class="btn" onclick="addToCart('Red Velvet Cake', 'Cakes', document.getElementById('sel-RedVelvetCake').value)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=800&q=80" alt="Pineapple Cake" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Pineapple Cake</h4><p>Pineapple sponge with whipped cream and cherries.</p><div class="row"><span class="price">From Rs 1,200</span><select id="sel-PineappleCake"><option value="0">1 pound — Rs 1,200</option><option value="1">2 pound — Rs 2,200</option><option value="2">3 pound — Rs 3,200</option></select><button class="btn" onclick="addToCart('Pineapple Cake', 'Cakes', document.getElementById('sel-PineappleCake').value)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?auto=format&fit=crop&w=800&q=80" alt="Black Forest Cake" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Black Forest Cake</h4><p>Chocolate, cherries and cream — a classic.</p><div class="row"><span class="price">From Rs 1,500</span><select id="sel-BlackForestCake"><option value="0">1 pound — Rs 1,500</option><option value="1">2 pound — Rs 2,800</option><option value="2">3 pound — Rs 4,100</option></select><button class="btn" onclick="addToCart('Black Forest Cake', 'Cakes', document.getElementById('sel-BlackForestCake').value)">Add +</button></div></div></article></div></section><section class="menu-cat" data-cat="Pastries & Croissants"><h3 class="cat-title reveal">Pastries & Croissants</h3><p class="cat-note reveal"></p><div class="grid"><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80" alt="Butter Croissant" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Butter Croissant</h4><p>Flaky, buttery French croissant.</p><div class="row"><span class="price">Rs 220</span><button class="btn" onclick="addToCart('Butter Croissant', 'Pastries & Croissants', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80" alt="Chocolate Croissant" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Chocolate Croissant</h4><p>Croissant filled with dark chocolate.</p><div class="row"><span class="price">Rs 280</span><button class="btn" onclick="addToCart('Chocolate Croissant', 'Pastries & Croissants', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1509365465985-25d1c17eab66?auto=format&fit=crop&w=800&q=80" alt="Chicken Patty" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Chicken Patty</h4><p>Flaky pastry filled with spiced chicken.</p><div class="row"><span class="price">Rs 200</span><button class="btn" onclick="addToCart('Chicken Patty', 'Pastries & Croissants', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1509365465985-25d1c17eab66?auto=format&fit=crop&w=800&q=80" alt="Cheese Danish" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Cheese Danish</h4><p>Sweet pastry with cream cheese filling.</p><div class="row"><span class="price">Rs 250</span><button class="btn" onclick="addToCart('Cheese Danish', 'Pastries & Croissants', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1621743478914-cc8a86d7e7b5?auto=format&fit=crop&w=800&q=80" alt="Apple Pie Slice" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Apple Pie Slice</h4><p>Warm apple pie slice with cinnamon.</p><div class="row"><span class="price">Rs 300</span><button class="btn" onclick="addToCart('Apple Pie Slice', 'Pastries & Croissants', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1509365465985-25d1c17eab66?auto=format&fit=crop&w=800&q=80" alt="Cinnamon Roll" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Cinnamon Roll</h4><p>Soft roll with cinnamon sugar and glaze.</p><div class="row"><span class="price">Rs 320</span><button class="btn" onclick="addToCart('Cinnamon Roll', 'Pastries & Croissants', 0)">Add +</button></div></div></article></div></section><section class="menu-cat" data-cat="Cookies & Biscuits"><h3 class="cat-title reveal">Cookies & Biscuits</h3><p class="cat-note reveal"></p><div class="grid"><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=800&q=80" alt="Chocolate Chip Cookies (Pack of 6)" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Chocolate Chip Cookies (Pack of 6)</h4><p>Classic cookies loaded with chocolate chips.</p><div class="row"><span class="price">Rs 350</span><button class="btn" onclick="addToCart('Chocolate Chip Cookies (Pack of 6)', 'Cookies & Biscuits', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=800&q=80" alt="Butter Cookies (Pack of 12)" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Butter Cookies (Pack of 12)</h4><p>Crisp, buttery cookies — perfect with tea.</p><div class="row"><span class="price">Rs 400</span><button class="btn" onclick="addToCart('Butter Cookies (Pack of 12)', 'Cookies & Biscuits', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=800&q=80" alt="Oatmeal Raisin Cookies (Pack of 6)" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Oatmeal Raisin Cookies (Pack of 6)</h4><p>Chewy oatmeal cookies with raisins.</p><div class="row"><span class="price">Rs 320</span><button class="btn" onclick="addToCart('Oatmeal Raisin Cookies (Pack of 6)', 'Cookies & Biscuits', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=800&q=80" alt="Double Chocolate Cookies (Pack of 6)" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Double Chocolate Cookies (Pack of 6)</h4><p>Rich chocolate cookies, extra chocolate.</p><div class="row"><span class="price">Rs 380</span><button class="btn" onclick="addToCart('Double Chocolate Cookies (Pack of 6)', 'Cookies & Biscuits', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=800&q=80" alt="Almond Biscotti" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Almond Biscotti</h4><p>Crunchy almond biscotti, great with coffee.</p><div class="row"><span class="price">Rs 300</span><button class="btn" onclick="addToCart('Almond Biscotti', 'Cookies & Biscuits', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=800&q=80" alt="Nan Khatai (Pack of 8)" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Nan Khatai (Pack of 8)</h4><p>Traditional soft nan khatai biscuits.</p><div class="row"><span class="price">Rs 280</span><button class="btn" onclick="addToCart('Nan Khatai (Pack of 8)', 'Cookies & Biscuits', 0)">Add +</button></div></div></article></div></section><section class="menu-cat" data-cat="Cupcakes & Muffins"><h3 class="cat-title reveal">Cupcakes & Muffins</h3><p class="cat-note reveal"></p><div class="grid"><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1486427944299-d1955d23e34d?auto=format&fit=crop&w=800&q=80" alt="Chocolate Cupcake" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Chocolate Cupcake</h4><p>Chocolate cupcake with chocolate frosting.</p><div class="row"><span class="price">Rs 200</span><button class="btn" onclick="addToCart('Chocolate Cupcake', 'Cupcakes & Muffins', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1486427944299-d1955d23e34d?auto=format&fit=crop&w=800&q=80" alt="Vanilla Cupcake" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Vanilla Cupcake</h4><p>Vanilla cupcake with buttercream swirl.</p><div class="row"><span class="price">Rs 180</span><button class="btn" onclick="addToCart('Vanilla Cupcake', 'Cupcakes & Muffins', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1586788680434-30d324b2d46f?auto=format&fit=crop&w=800&q=80" alt="Red Velvet Cupcake" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Red Velvet Cupcake</h4><p>Mini red velvet with cream cheese frosting.</p><div class="row"><span class="price">Rs 250</span><button class="btn" onclick="addToCart('Red Velvet Cupcake', 'Cupcakes & Muffins', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1607958996333-41aef7caefaa?auto=format&fit=crop&w=800&q=80" alt="Blueberry Muffin" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Blueberry Muffin</h4><p>Soft muffin bursting with blueberries.</p><div class="row"><span class="price">Rs 280</span><button class="btn" onclick="addToCart('Blueberry Muffin', 'Cupcakes & Muffins', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1607958996333-41aef7caefaa?auto=format&fit=crop&w=800&q=80" alt="Banana Walnut Muffin" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Banana Walnut Muffin</h4><p>Banana muffin with crunchy walnuts.</p><div class="row"><span class="price">Rs 260</span><button class="btn" onclick="addToCart('Banana Walnut Muffin', 'Cupcakes & Muffins', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1486427944299-d1955d23e34d?auto=format&fit=crop&w=800&q=80" alt="Strawberry Cupcake" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Strawberry Cupcake</h4><p>Strawberry cupcake with pink frosting.</p><div class="row"><span class="price">Rs 220</span><button class="btn" onclick="addToCart('Strawberry Cupcake', 'Cupcakes & Muffins', 0)">Add +</button></div></div></article></div></section><section class="menu-cat" data-cat="Desserts & Drinks"><h3 class="cat-title reveal">Desserts & Drinks</h3><p class="cat-note reveal"></p><div class="grid"><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=800&q=80" alt="Chocolate Brownie" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Chocolate Brownie</h4><p>Warm, fudgy chocolate brownie.</p><div class="row"><span class="price">Rs 250</span><button class="btn" onclick="addToCart('Chocolate Brownie', 'Desserts & Drinks', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=800&q=80" alt="Cheesecake Slice" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Cheesecake Slice</h4><p>Creamy New York style cheesecake slice.</p><div class="row"><span class="price">Rs 450</span><button class="btn" onclick="addToCart('Cheesecake Slice', 'Desserts & Drinks', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=800&q=80" alt="Tiramisu Cup" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Tiramisu Cup</h4><p>Coffee-soaked sponge with mascarpone cream.</p><div class="row"><span class="price">Rs 400</span><button class="btn" onclick="addToCart('Tiramisu Cup', 'Desserts & Drinks', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=800&q=80" alt="Fruit Trifle Cup" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Fruit Trifle Cup</h4><p>Layers of cream, custard, cake and fruit.</p><div class="row"><span class="price">Rs 350</span><button class="btn" onclick="addToCart('Fruit Trifle Cup', 'Desserts & Drinks', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=800&q=80" alt="Fresh Orange Juice" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Fresh Orange Juice</h4><p>Freshly squeezed orange juice, 300ml.</p><div class="row"><span class="price">Rs 200</span><button class="btn" onclick="addToCart('Fresh Orange Juice', 'Desserts & Drinks', 0)">Add +</button></div></div></article><article class="card reveal"><div class="card-img"><img src="https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=800&q=80" alt="Hot Chocolate" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80'"></div><div class="card-body"><h4>Hot Chocolate</h4><p>Rich hot chocolate with whipped cream.</p><div class="row"><span class="price">Rs 300</span><button class="btn" onclick="addToCart('Hot Chocolate', 'Desserts & Drinks', 0)">Add +</button></div></div></article></div></section></div>
+<p class="note">Phone is real now: 0321-6028564. Address and prices are still samples — replace them with the real bakery details before showing to a real customer.</p>
+</main>
+
+<section id="custom-cake">
+<p class="kicker">Custom cake</p>
+<h2>🎂 A cake made<br>just for you.</h2>
+<form id="cakeForm" onsubmit="submitCake(event)">
+<label>Your name</label><input id="cakeName" required placeholder="Your name">
+<label>Flavour</label><select id="cakeFlavour"><option>Chocolate Fudge</option><option>Vanilla Cream</option><option>Strawberry</option><option>Red Velvet</option><option>Pineapple</option><option>Black Forest</option></select>
+<label>Size</label><select id="cakeSize"><option>1 pound — Rs 1,200</option><option>2 pound — Rs 2,200</option><option>3 pound — Rs 3,200</option></select>
+<label>Date needed</label><input id="cakeDate" type="date" required>
+<label>Message on cake</label><input id="cakeMsg" placeholder="Happy Birthday Ayesha!">
+<label>Phone (WhatsApp)</label><input id="cakePhone" required placeholder="03XX-XXXXXXX">
+<button class="btn rust" type="submit">Send Custom Cake Request on WhatsApp →</button>
+</form>
+</section>
+
+<section id="findus">
+<p class="kicker">Find us</p>
+<h2>📍 Come say hello.</h2>
+<p><b>AR &amp; A Bakery</b><br>Faisalabad, Pakistan<br>Open: Monday–Sunday, 8:00 AM – 10:00 PM<br>Phone: 0321-6028564</p>
+<p><a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=Faisalabad+Pakistan" target="_blank" rel="noopener">Open in Google Maps ↗</a></p>
+</section>
+
+<section id="myorders">
+<h2>🧾 My Orders</h2>
+<div id="ordersList"><p>No orders yet on this device.</p></div>
+</section>
+
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+<div class="drawer" id="drawer">
+<h2>🛒 Your Cart</h2>
+<div id="cartItems"></div>
+<div id="cartTotal" style="font-weight:800;font-size:18px;margin:12px 0"></div>
+<form onsubmit="placeOrder(event)">
+<label>Your name</label><input id="custName" required placeholder="Your name">
+<label>Phone (WhatsApp)</label><input id="custPhone" required placeholder="03XX-XXXXXXX">
+<label>Delivery address</label><textarea id="custAddr" required placeholder="House, street, area"></textarea>
+<label>Delivery or Pickup?</label><select id="orderType"><option>Delivery</option><option>Pickup</option></select>
+<label>Coupon (optional)</label><input id="coupon" placeholder="Try BAKERY10 for 10% off">
+<button class="btn green" type="submit" style="width:100%;margin-top:12px">Place Order on WhatsApp →</button>
+</form>
+<button class="btn ghost" onclick="closeCart()" style="width:100%;margin-top:8px">Close</button>
+</div>
+
+<footer><b>AR &amp; A BAKERY</b><br>Freshly Baked, Every Day — Faisalabad<br><span style="opacity:.75">Sample website — GSAP + Three.js + Lenis. Framer Motion is React-only, so GSAP does the animation here.</span></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
+<script>
+const MENU = [{"category": "Fresh Breads", "items": [{"description": "Soft white sandwich bread, 800g loaf.", "name": "White Bread Loaf", "price": 220}, {"description": "Healthy whole wheat loaf, high fibre.", "name": "Whole Wheat Bread", "price": 260}, {"description": "Soft, slightly sweet milk bread.", "name": "Milk Bread", "price": 280}, {"description": "Toasted bread with garlic butter and herbs.", "name": "Garlic Bread", "price": 350}, {"description": "Crusty French baguette, baked fresh.", "name": "Baguette", "price": 300}, {"description": "Soft sesame burger buns, pack of 4.", "name": "Burger Buns (Pack of 4)", "price": 320}], "note": "Baked fresh every morning"}, {"category": "Cakes", "items": [{"description": "Rich chocolate sponge with fudge frosting.", "name": "Chocolate Fudge Cake", "price": 1200, "variants": [{"price": 1200, "size": "1 pound"}, {"price": 2200, "size": "2 pound"}, {"price": 3200, "size": "3 pound"}]}, {"description": "Light vanilla sponge with fresh cream.", "name": "Vanilla Cream Cake", "price": 1100, "variants": [{"price": 1100, "size": "1 pound"}, {"price": 2000, "size": "2 pound"}, {"price": 2900, "size": "3 pound"}]}, {"description": "Strawberry cream cake with fresh strawberries.", "name": "Strawberry Cake", "price": 1400, "variants": [{"price": 1400, "size": "1 pound"}, {"price": 2600, "size": "2 pound"}, {"price": 3800, "size": "3 pound"}]}, {"description": "Classic red velvet with cream cheese frosting.", "name": "Red Velvet Cake", "price": 1600, "variants": [{"price": 1600, "size": "1 pound"}, {"price": 3000, "size": "2 pound"}, {"price": 4400, "size": "3 pound"}]}, {"description": "Pineapple sponge with whipped cream and cherries.", "name": "Pineapple Cake", "price": 1200, "variants": [{"price": 1200, "size": "1 pound"}, {"price": 2200, "size": "2 pound"}, {"price": 3200, "size": "3 pound"}]}, {"description": "Chocolate, cherries and cream — a classic.", "name": "Black Forest Cake", "price": 1500, "variants": [{"price": 1500, "size": "1 pound"}, {"price": 2800, "size": "2 pound"}, {"price": 4100, "size": "3 pound"}]}], "note": "Order 1 day ahead for custom cakes"}, {"category": "Pastries & Croissants", "items": [{"description": "Flaky, buttery French croissant.", "name": "Butter Croissant", "price": 220}, {"description": "Croissant filled with dark chocolate.", "name": "Chocolate Croissant", "price": 280}, {"description": "Flaky pastry filled with spiced chicken.", "name": "Chicken Patty", "price": 200}, {"description": "Sweet pastry with cream cheese filling.", "name": "Cheese Danish", "price": 250}, {"description": "Warm apple pie slice with cinnamon.", "name": "Apple Pie Slice", "price": 300}, {"description": "Soft roll with cinnamon sugar and glaze.", "name": "Cinnamon Roll", "price": 320}]}, {"category": "Cookies & Biscuits", "items": [{"description": "Classic cookies loaded with chocolate chips.", "name": "Chocolate Chip Cookies (Pack of 6)", "price": 350}, {"description": "Crisp, buttery cookies — perfect with tea.", "name": "Butter Cookies (Pack of 12)", "price": 400}, {"description": "Chewy oatmeal cookies with raisins.", "name": "Oatmeal Raisin Cookies (Pack of 6)", "price": 320}, {"description": "Rich chocolate cookies, extra chocolate.", "name": "Double Chocolate Cookies (Pack of 6)", "price": 380}, {"description": "Crunchy almond biscotti, great with coffee.", "name": "Almond Biscotti", "price": 300}, {"description": "Traditional soft nan khatai biscuits.", "name": "Nan Khatai (Pack of 8)", "price": 280}]}, {"category": "Cupcakes & Muffins", "items": [{"description": "Chocolate cupcake with chocolate frosting.", "name": "Chocolate Cupcake", "price": 200}, {"description": "Vanilla cupcake with buttercream swirl.", "name": "Vanilla Cupcake", "price": 180}, {"description": "Mini red velvet with cream cheese frosting.", "name": "Red Velvet Cupcake", "price": 250}, {"description": "Soft muffin bursting with blueberries.", "name": "Blueberry Muffin", "price": 280}, {"description": "Banana muffin with crunchy walnuts.", "name": "Banana Walnut Muffin", "price": 260}, {"description": "Strawberry cupcake with pink frosting.", "name": "Strawberry Cupcake", "price": 220}]}, {"category": "Desserts & Drinks", "items": [{"description": "Warm, fudgy chocolate brownie.", "name": "Chocolate Brownie", "price": 250}, {"description": "Creamy New York style cheesecake slice.", "name": "Cheesecake Slice", "price": 450}, {"description": "Coffee-soaked sponge with mascarpone cream.", "name": "Tiramisu Cup", "price": 400}, {"description": "Layers of cream, custard, cake and fruit.", "name": "Fruit Trifle Cup", "price": 350}, {"description": "Freshly squeezed orange juice, 300ml.", "name": "Fresh Orange Juice", "price": 200}, {"description": "Rich hot chocolate with whipped cream.", "name": "Hot Chocolate", "price": 300}]}];
+const WHATSAPP_NUMBER = "923216028564";
+let cart = JSON.parse(localStorage.getItem('ara_cart')||'[]');
+let activeCat = 'All';
+function fmt(n){ return 'Rs ' + n.toLocaleString('en-US'); }
+function categories(){ return ['All', ...MENU.map(c=>c.category)]; }
+function renderTabs(){
+  document.getElementById('tabs').innerHTML = categories().map(c=>'<button class="tab '+(c===activeCat?'active':'')+'" onclick="setCat(\''+c+'\')">'+c+'</button>').join('');
+}
+function setCat(c){ activeCat=c; renderTabs(); filterMenu(); }
+function filterMenu(){
+  const q=(document.getElementById('search').value||'').toLowerCase().trim();
+  document.querySelectorAll('.menu-cat').forEach(sec=>{
+    const cat=sec.dataset.cat;
+    let any=false;
+    sec.querySelectorAll('.card').forEach(card=>{
+      const txt=card.textContent.toLowerCase();
+      const show=(activeCat==='All'||cat===activeCat)&&(!q||txt.includes(q));
+      card.style.display=show?'':'none'; if(show) any=true;
+    });
+    sec.style.display=any?'':'none';
+  });
+}
+function renderMenu(){ filterMenu(); }
+function addToCart(name, cat, varIdx){
+  const c=MENU.find(x=>x.category===cat); const it=c.items.find(x=>x.name===name);
+  let price=it.price, label=name;
+  if(it.variants&&it.variants.length){ const v=it.variants[Number(varIdx)||0]; price=v.price; label=name+' ('+v.size+')'; }
+  const f=cart.find(x=>x.label===label); if(f) f.qty++; else cart.push({label,price,qty:1});
+  saveCart(); renderCart(); openCart();
+}
+function saveCart(){ localStorage.setItem('ara_cart', JSON.stringify(cart)); document.getElementById('cartCount').textContent=cart.reduce((s,x)=>s+x.qty,0); }
+function renderCart(){
+  const el=document.getElementById('cartItems');
+  if(!cart.length){ el.innerHTML='<p>Cart is empty.</p>'; document.getElementById('cartTotal').textContent=''; return; }
+  el.innerHTML=cart.map((x,i)=>'<div class="cartitem"><div><b>'+x.label+'</b><br><span>'+fmt(x.price)+' each</span></div><div class="qty"><button onclick="changeQty('+i+',-1)">-</button> '+x.qty+' <button onclick="changeQty('+i+',1)">+</button></div><b>'+fmt(x.price*x.qty)+'</b></div>').join('');
+  const sub=cart.reduce((s,x)=>s+x.price*x.qty,0);
+  const coupon=(document.getElementById('coupon')?document.getElementById('coupon').value:'').trim().toUpperCase();
+  const disc=coupon==='BAKERY10'?Math.round(sub*0.10):0;
+  const type=document.getElementById('orderType')?document.getElementById('orderType').value:'Delivery';
+  const fee=type==='Pickup'?0:(sub-disc>=2000?0:100);
+  document.getElementById('cartTotal').innerHTML='Subtotal: '+fmt(sub)+'<br>'+(disc?'Discount: -'+fmt(disc)+'<br>':'')+'Delivery: '+(fee===0?'Free':fmt(fee))+'<br>Total: '+fmt(sub-disc+fee);
+}
+function changeQty(i,d){ cart[i].qty+=d; if(cart[i].qty<=0) cart.splice(i,1); saveCart(); renderCart(); }
+function openCart(){ renderCart(); document.getElementById('drawer').classList.add('open'); document.getElementById('overlay').classList.add('open'); }
+function closeCart(){ document.getElementById('drawer').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+function placeOrder(e){
+  e.preventDefault(); if(!cart.length){ alert('Cart is empty.'); return; }
+  const name=document.getElementById('custName').value.trim(); const phone=document.getElementById('custPhone').value.trim(); const addr=document.getElementById('custAddr').value.trim(); const type=document.getElementById('orderType').value; const coupon=(document.getElementById('coupon').value||'').trim().toUpperCase();
+  const sub=cart.reduce((s,x)=>s+x.price*x.qty,0); const disc=coupon==='BAKERY10'?Math.round(sub*0.10):0; const fee=type==='Pickup'?0:(sub-disc>=2000?0:100); const total=sub-disc+fee;
+  const lines=cart.map(x=>'- '+x.qty+'x '+x.label+' — '+fmt(x.price*x.qty)).join('\n');
+  const msg='Hello AR & A Bakery! New order:\n'+lines+'\n\nSubtotal: '+fmt(sub)+'\n'+(disc?'Discount: -'+fmt(disc)+'\n':'')+'Delivery: '+(fee===0?'Free':fmt(fee))+'\nTotal: '+fmt(total)+'\n\nName: '+name+'\nPhone: '+phone+'\nType: '+type+'\nAddress: '+addr;
+  const orders=JSON.parse(localStorage.getItem('ara_orders')||'[]'); orders.unshift({date:new Date().toLocaleString(), total, items:cart.map(x=>x.label+' x'+x.qty).join(', '), name}); localStorage.setItem('ara_orders', JSON.stringify(orders)); renderOrders();
+  cart=[]; saveCart(); renderCart(); closeCart(); window.open('https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(msg), '_blank');
+}
+function renderOrders(){
+  const orders=JSON.parse(localStorage.getItem('ara_orders')||'[]');
+  document.getElementById('ordersList').innerHTML=orders.length?orders.map(o=>'<div class="card" style="margin-bottom:10px;padding:14px"><b>'+fmt(o.total)+'</b> — '+o.items+'<br><span>'+o.date+' • '+o.name+'</span></div>').join(''):'<p>No orders yet on this device.</p>';
+}
+function submitCake(e){
+  e.preventDefault();
+  const msg='Hello AR & A Bakery! Custom cake request:\nName: '+document.getElementById('cakeName').value+'\nFlavour: '+document.getElementById('cakeFlavour').value+'\nSize: '+document.getElementById('cakeSize').value+'\nDate: '+document.getElementById('cakeDate').value+'\nMessage: '+document.getElementById('cakeMsg').value+'\nPhone: '+document.getElementById('cakePhone').value;
+  window.open('https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(msg), '_blank');
+}
+renderTabs(); saveCart(); renderOrders();
+// Lenis smooth scroll
+let lenis=null;
+try{
+  if(window.Lenis){ lenis=new Lenis({duration:1.1, smoothWheel:true}); function raf(t){ lenis.raf(t); requestAnimationFrame(raf); } requestAnimationFrame(raf); }
+}catch(e){}
+// GSAP ScrollTrigger reveals
+try{
+  if(window.gsap && window.ScrollTrigger){
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.utils.toArray('.reveal').forEach(el=>{
+      gsap.fromTo(el, {y:40, opacity:0}, {y:0, opacity:1, duration:.9, ease:'power3.out', scrollTrigger:{trigger:el, start:'top 88%'}});
+    });
+    gsap.to('.hero-img img', {y:-40, scrollTrigger:{trigger:'.hero', start:'top top', end:'bottom top', scrub:true}});
+    // Cake cut — scroll-driven: the hero cake splits into 4 slices and falls into the background
+    const cut = gsap.timeline({scrollTrigger:{trigger:'.hero', start:'top top', end:'bottom top', scrub:1}});
+    cut.to('.slice-1', {x:-90, y:90, rotation:-12, opacity:.3, scale:.88, ease:'none'}, 0)
+       .to('.slice-2', {x:-28, y:130, rotation:-4, opacity:.3, scale:.88, ease:'none'}, 0)
+       .to('.slice-3', {x:28, y:130, rotation:4, opacity:.3, scale:.88, ease:'none'}, 0)
+       .to('.slice-4', {x:90, y:90, rotation:12, opacity:.3, scale:.88, ease:'none'}, 0)
+       .to('#cakeStage', {y:60, opacity:.55, ease:'none'}, 0)
+       .to('.cake-caption, .scroll-hint', {opacity:0, ease:'none'}, 0);
+  }
+}catch(e){}
+// Three.js hero — rotating golden torus knot + particles
+try{
+  if(window.THREE){
+    const canvas=document.getElementById('three-canvas');
+    const renderer=new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+    const scene=new THREE.Scene();
+    const camera=new THREE.PerspectiveCamera(45, 1, .1, 100); camera.position.z=6;
+    const geo=new THREE.TorusKnotGeometry(1.1,.32,120,16);
+    const mat=new THREE.MeshStandardMaterial({color:0xC88752, roughness:.35, metalness:.25});
+    const mesh=new THREE.Mesh(geo, mat); mesh.position.x=2.2; scene.add(mesh);
+    const light=new THREE.DirectionalLight(0xffffff, 1.4); light.position.set(3,4,5); scene.add(light);
+    scene.add(new THREE.AmbientLight(0xFFF9F1, .9));
+    const pGeo=new THREE.BufferGeometry(); const N=220; const pos=new Float32Array(N*3);
+    for(let i=0;i<N*3;i++) pos[i]=(Math.random()-.5)*10; pGeo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+    const pts=new THREE.Points(pGeo, new THREE.PointsMaterial({color:0xA64B36, size:.06})); scene.add(pts);
+    function resize(){ const w=canvas.clientWidth, h=canvas.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+    window.addEventListener('resize', resize); resize();
+    (function animate(){ requestAnimationFrame(animate); mesh.rotation.x+=.004; mesh.rotation.y+=.006; pts.rotation.y-=.001; renderer.render(scene,camera); })();
+  }
+}catch(e){}
+</script>
+</body>
+</html>

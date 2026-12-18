@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MindScope — IQ Estimate</title>
+<style>
+:root{
+  --bg:#161A32; --card:#1F244A; --ink:#F2EFE6; --sub:#9A9FC2;
+  --accent:#E8B84B; --accent2:#5FAE7A; --bad:#D9694F; --line:#333A66;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px); height:100%}
+body{margin:0; min-height:100%; background:var(--bg); color:var(--ink); font-family:-apple-system,Segoe UI,Roboto,sans-serif; display:flex; justify-content:center; padding:32px 16px 48px;}
+.serif{font-family:Georgia,"Source Serif Pro",serif}
+.wrap{width:100%; max-width:560px}
+.card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:32px 28px;}
+h1{font-size:1.6rem; margin:0 0 6px; font-weight:600}
+p.lead{color:var(--sub); margin:0 0 22px; line-height:1.5}
+label{display:block; font-size:0.85rem; color:var(--sub); margin:18px 0 6px}
+input[type=number],select{width:100%; padding:11px 12px; border-radius:8px; border:1px solid var(--line); background:#141834; color:var(--ink); font-size:1rem;}
+.row{display:flex; gap:10px; margin-top:6px; flex-wrap:wrap}
+.chip{flex:1; min-width:70px; text-align:center; padding:10px 6px; border-radius:8px; border:1px solid var(--line); cursor:pointer; color:var(--sub); user-select:none; font-size:0.92rem;}
+.chip.active{border-color:var(--accent); color:var(--accent); background:#2A2450}
+button{margin-top:26px; width:100%; padding:13px; border:none; border-radius:8px; background:var(--accent); color:#1B1F3B; font-weight:700; font-size:1rem; cursor:pointer;}
+button:disabled{opacity:0.4; cursor:not-allowed}
+button.ghost{background:transparent; border:1px solid var(--line); color:var(--ink); margin-top:10px}
+.progressTrack{height:6px; background:var(--line); border-radius:4px; overflow:hidden; margin-bottom:22px}
+.progressFill{height:100%; background:var(--accent); transition:width .3s}
+.qmeta{font-size:0.78rem; color:var(--sub); text-transform:uppercase; letter-spacing:.03em; margin-bottom:8px}
+.qtext{font-size:1.2rem; margin:0 0 20px; line-height:1.4}
+.opt{display:block; width:100%; text-align:left; padding:13px 14px; margin-bottom:10px; border:1px solid var(--line); border-radius:9px; background:#141834; color:var(--ink); font-size:0.98rem; cursor:pointer;}
+.opt:hover{border-color:var(--accent)}
+.opt.chosen{border-color:var(--accent); background:#2A2450}
+svg.shape{vertical-align:middle}
+.hidden{display:none}
+.resultScore{text-align:center; margin:6px 0 4px}
+.resultScore .num{font-size:3.4rem; font-weight:700; color:var(--accent)}
+.resultScore .cap{color:var(--sub); font-size:0.9rem}
+.statRow{display:flex; justify-content:space-between; margin:22px 0 4px; gap:10px}
+.stat{flex:1; text-align:center; background:#141834; border-radius:9px; padding:14px 6px}
+.stat b{display:block; font-size:1.3rem}
+.stat span{color:var(--sub); font-size:0.75rem}
+canvas{width:100%; max-width:100%}
+.pctLine{text-align:center; color:var(--sub); font-size:0.92rem; margin-top:18px; line-height:1.5}
+.note{color:var(--sub); font-size:0.75rem; margin-top:20px; line-height:1.4; text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+
+    <div id="screen-intro">
+      <h1 class="serif">MindScope IQ Estimate</h1>
+      <p class="lead">Pick your interest and difficulty, then answer 30 questions. About 6-8 minutes. Not a clinical or certified IQ test.</p>
+
+      <label>Interest</label>
+      <select id="fInterest">
+        <option value="Science">Science &amp; Technology</option>
+        <option value="Arts">Arts &amp; Design</option>
+        <option value="Sports">Sports</option>
+        <option value="Business">Business</option>
+        <option value="Literature">Literature</option>
+        <option value="General">General Knowledge</option>
+      </select>
+
+      <label>Difficulty</label>
+      <div class="row" id="diffRow">
+        <div class="chip" data-v="easy">Easy</div>
+        <div class="chip" data-v="medium">Medium</div>
+        <div class="chip" data-v="hard">Hard</div>
+        <div class="chip" data-v="mixed">Mixed</div>
+      </div>
+
+      <label>Gender</label>
+      <div class="row" id="genderRow">
+        <div class="chip" data-v="Male">Male</div>
+        <div class="chip" data-v="Female">Female</div>
+        <div class="chip" data-v="Other">Other</div>
+      </div>
+
+      <label for="fAge">Age</label>
+      <input type="number" id="fAge" min="5" max="100" placeholder="e.g. 22">
+
+      <button id="startBtn" disabled>Start test</button>
+    </div>
+
+    <div id="screen-quiz" class="hidden">
+      <div class="progressTrack"><div class="progressFill" id="progFill" style="width:0%"></div></div>
+      <div class="qmeta" id="qMeta"></div>
+      <div class="qtext serif" id="qText"></div>
+      <div id="qOpts"></div>
+      <button id="nextBtn" disabled>Next</button>
+    </div>
+
+    <div id="screen-result" class="hidden">
+      <h1 class="serif" style="text-align:center">Your Result</h1>
+      <div style="text-align:center; color:var(--sub); font-size:0.85rem; margin-bottom:6px" id="resultMeta"></div>
+      <div class="resultScore">
+        <div class="num" id="iqNum">100</div>
+        <div class="cap">estimated IQ score</div>
+      </div>
+      <div class="statRow">
+        <div class="stat"><b id="sCorrect" style="color:var(--accent2)">0</b><span>Correct</span></div>
+        <div class="stat"><b id="sWrong" style="color:var(--bad)">0</b><span>Wrong</span></div>
+        <div class="stat"><b id="sTotal">0</b><span>Total</span></div>
+      </div>
+      <canvas id="chart" height="170"></canvas>
+      <div class="pctLine" id="pctLine"></div>
+      <button class="ghost" id="retryBtn">Take again</button>
+      <div class="note">Short informal quiz for entertainment and self-reflection — does not measure clinical intelligence.</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const state = { interest:"", difficulty:"", gender:"", age:0, idx:0, answers:[], chosen:null, pool:[] };
+
+function shapeSVG(kind){
+  const c="#E8B84B", s=34;
+  if(kind==="circle") return `<svg class="shape" width="${s}" height="${s}"><circle cx="17" cy="17" r="13" fill="${c}"/></svg>`;
+  if(kind==="square") return `<svg class="shape" width="${s}" height="${s}"><rect x="4" y="4" width="26" height="26" fill="${c}"/></svg>`;
+  if(kind==="triangle") return `<svg class="shape" width="${s}" height="${s}"><polygon points="17,4 30,30 4,30" fill="${c}"/></svg>`;
+  if(kind==="diamond") return `<svg class="shape" width="${s}" height="${s}"><polygon points="17,3 31,17 17,31 3,17" fill="${c}"/></svg>`;
+  if(kind==="hexagon") return `<svg class="shape" width="${s}" height="${s}"><polygon points="9,4 25,4 32,17 25,30 9,30 2,17" fill="${c}"/></svg>`;
+}
+function seq(kinds){ return kinds.map(shapeSVG).join(" "); }
+
+// [type, text, opts[], correctIndex, difficulty]
+const SHARED = [
+["pattern","What comes next: 2, 4, 6, 8, ?",["9","10","12","11"],1,"easy"],
+["pattern","What comes next: 5, 10, 15, 20, ?",["22","24","25","30"],2,"easy"],
+["logic","If all cats are animals, and all animals need food, do cats need food?",["Yes","No","Cannot say","Only sometimes"],0,"easy"],
+["logic","A is bigger than B. B is bigger than C. Who is smallest?",["A","B","C","Cannot say"],2,"easy"],
+["verbal","Hot is to Cold as Up is to:",["Down","Sideways","High","Low"],0,"easy"],
+["verbal","Day is to Night as Sun is to:",["Star","Moon","Sky","Cloud"],1,"easy"],
+["visual","Complete: "+seq(["circle","circle","square","circle","circle"])+" ?",[shapeSVG("triangle"),shapeSVG("square"),shapeSVG("diamond"),shapeSVG("circle")],1,"easy"],
+["pattern","Which number does not belong: 2, 4, 6, 7, 8",["2","4","7","8"],2,"easy"],
+["logic","Tom is younger than Jerry. Jerry is younger than Sam. Who is oldest?",["Tom","Jerry","Sam","Cannot say"],2,"easy"],
+["verbal","Big is to Small as Fast is to:",["Quick","Speed","Slow","Run"],2,"easy"],
+["pattern","What comes next: 3, 9, 27, 81, ?",["162","243","324","108"],1,"medium"],
+["pattern","What comes next: 7, 14, 28, 56, ?",["84","98","112","70"],2,"medium"],
+["verbal","Doctor is to Hospital as Teacher is to:",["Student","Book","School","Lesson"],2,"medium"],
+["verbal","Pen is to Write as Knife is to:",["Sharp","Cut","Kitchen","Metal"],1,"medium"],
+["visual","Complete: "+seq(["diamond","hexagon","diamond","hexagon","diamond"])+" ?",[shapeSVG("diamond"),shapeSVG("hexagon"),shapeSVG("square"),shapeSVG("circle")],1,"medium"],
+["pattern","Which number does not belong: 9, 16, 25, 36, 40",["9","16","36","40"],3,"medium"],
+["logic","All Zips are Moons. No Moons are Suns. Are any Zips Suns?",["Yes","No","Cannot say","Only some"],1,"medium"],
+["logic","If X is greater than Y, and Y is greater than Z, is X greater than Z?",["Yes","No","Cannot say","Only sometimes"],0,"medium"],
+["pattern","What comes next: 1, 4, 9, 16, 25, ?",["30","32","36","30"],2,"medium"],
+["verbal","Ocean is to Water as Desert is to:",["Heat","Sand","Camel","Dry"],1,"medium"],
+["pattern","What comes next: 2, 3, 5, 8, 13, ?",["18","20","21","24"],2,"hard"],
+["pattern","What comes next: 100, 50, 25, 12.5, ?",["6.25","5","10","7.5"],0,"hard"],
+["logic","Some A are B. All B are C. Can we conclude some A are C?",["Yes","No","Cannot say","Only if reversed"],0,"hard"],
+["pattern","Which number does not belong: 121, 144, 169, 200, 225",["121","169","200","225"],2,"hard"],
+["verbal","Symphony is to Composer as Novel is to:",["Reader","Author","Publisher","Editor"],1,"hard"],
+["visual","Complete: "+seq(["circle","square","triangle","circle","square","triangle","circle","square"])+" ?",[shapeSVG("circle"),shapeSVG("square"),shapeSVG("triangle"),shapeSVG("diamond")],2,"hard"],
+["pattern","What comes next: 2, 6, 12, 20, 30, ?",["36","40","42","44"],2,"hard"],
+["pattern","What comes next: 1, 2, 4, 7, 11, 16, ?",["20","21","22","23"],2,"hard"],
+["logic","No P are Q. Some Q are R. Can we conclude some R are not P?",["Yes","No","Cannot say","Only if all R are Q"],0,"hard"],
+["verbal","Telescope is to Astronomer as Microscope is to:",["Farmer","Biologist","Pilot","Chef"],1,"hard"],
+];
+
+const TRIVIA = {
+Science: [
+["trivia","What is the chemical symbol for water?",["H2O","O2","HO2","H2"],0,"easy"],
+["trivia","What planet is known as the Red Planet?",["Venus","Mars","Jupiter","Saturn"],1,"easy"],
+["trivia","What gas do plants absorb for photosynthesis?",["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"],2,"easy"],
+["trivia","What is the powerhouse of the cell called?",["Nucleus","Mitochondria","Ribosome","Cytoplasm"],1,"easy"],
+["trivia","What force pulls objects toward Earth?",["Magnetism","Friction","Gravity","Tension"],2,"easy"],
+["trivia","What is the boiling point of water in Celsius?",["90","100","110","120"],1,"easy"],
+["trivia","How many legs does a spider have?",["6","8","10","12"],1,"easy"],
+["trivia","Who developed the theory of relativity?",["Newton","Einstein","Tesla","Darwin"],1,"medium"],
+["trivia","What does CPU stand for?",["Central Process Unit","Central Processing Unit","Core Processing Unit","Central Processor Utility"],1,"medium"],
+["trivia","What is the closest star to Earth?",["Proxima Centauri","The Sun","Sirius","Alpha Centauri"],1,"medium"],
+["trivia","What is the study of living organisms called?",["Geology","Chemistry","Biology","Physics"],2,"medium"],
+["trivia","What is the hardest natural substance on Earth?",["Gold","Iron","Diamond","Quartz"],2,"medium"],
+["trivia","In programming, what repeats code while a condition is true?",["If statement","For loop","While loop","Function"],2,"medium"],
+["trivia","What is the SI unit of electric current?",["Volt","Watt","Ohm","Ampere"],3,"medium"],
+["trivia","Who proposed the three laws of motion?",["Galileo","Isaac Newton","Einstein","Kepler"],1,"hard"],
+["trivia","What is a self-replicating malicious program called?",["Firewall","Virus","Browser","Cache"],1,"hard"],
+["trivia","What particle has no electric charge in an atomic nucleus?",["Proton","Electron","Neutron","Photon"],2,"hard"],
+["trivia","What is the time complexity of binary search?",["O(n)","O(n^2)","O(log n)","O(1)"],2,"hard"],
+["trivia","What element has atomic number 1?",["Helium","Hydrogen","Lithium","Oxygen"],1,"hard"],
+["trivia","What is the process where a cell divides into two identical cells called?",["Meiosis","Mitosis","Fusion","Osmosis"],1,"hard"],
+],
+Arts: [
+["trivia","What are the three primary colors?",["Red, Green, Blue","Red, Blue, Yellow","Blue, Yellow, Black","Red, Yellow, White"],1,"easy"],
+["trivia","Who painted the Mona Lisa?",["Michelangelo","Da Vinci","Raphael","Donatello"],1,"easy"],
+["trivia","What shape has three sides?",["Square","Triangle","Circle","Pentagon"],1,"easy"],
+["trivia","What do we call a picture made by sticking pieces of paper together?",["Sketch","Mosaic","Collage","Mural"],2,"easy"],
+["trivia","What term describes the lightness or darkness of a color?",["Hue","Value","Tint","Tone"],1,"easy"],
+["trivia","Mixing blue and yellow makes which color?",["Purple","Orange","Green","Brown"],2,"easy"],
+["trivia","What tool do painters use to hold their colors?",["Easel","Palette","Canvas","Brush"],1,"easy"],
+["trivia","Who sculpted the statue 'David'?",["Michelangelo","Bernini","Donatello","Rodin"],0,"medium"],
+["trivia","What art style uses geometric fragmented forms, pioneered by Picasso?",["Impressionism","Cubism","Realism","Baroque"],1,"medium"],
+["trivia","What term describes open space around a subject in a design?",["Positive space","Negative space","Whitespace margin","Contrast space"],1,"medium"],
+["trivia","Which museum houses the Mona Lisa?",["The Louvre","The Met","The Prado","The Uffizi"],0,"medium"],
+["trivia","Who painted 'Starry Night'?",["Monet","Van Gogh","Matisse","Cezanne"],1,"medium"],
+["trivia","What term describes a font without serifs?",["Serif","Sans-serif","Script","Display"],1,"medium"],
+["trivia","Which color scheme uses colors opposite on the wheel?",["Analogous","Monochromatic","Complementary","Triadic"],2,"medium"],
+["trivia","Who founded the Bauhaus school of design?",["Le Corbusier","Walter Gropius","Frank Gehry","Mies van der Rohe"],1,"hard"],
+["trivia","Salvador Dali is associated with which art movement?",["Cubism","Surrealism","Fauvism","Realism"],1,"hard"],
+["trivia","The golden ratio is approximately equal to:",["1.414","1.618","2.718","3.14"],1,"hard"],
+["trivia","Who painted 'Guernica'?",["Dali","Miro","Picasso","Goya"],2,"hard"],
+["trivia","What Japanese art form uses paper folding?",["Ikebana","Origami","Bonsai","Sumi-e"],1,"hard"],
+["trivia","What term describes paint applied thickly so it stands out from the surface?",["Glazing","Impasto","Scumbling","Wash"],1,"hard"],
+],
+Sports: [
+["trivia","How many players are on a soccer team on the field?",["9","10","11","12"],2,"easy"],
+["trivia","In which sport would you perform a slam dunk?",["Volleyball","Basketball","Tennis","Golf"],1,"easy"],
+["trivia","How many players are on a basketball team on court?",["4","5","6","7"],1,"easy"],
+["trivia","What sport uses a shuttlecock?",["Tennis","Squash","Badminton","Table tennis"],2,"easy"],
+["trivia","How many rings are on the Olympic flag?",["4","5","6","7"],1,"easy"],
+["trivia","What is the maximum score in ten-pin bowling?",["200","250","300","350"],2,"easy"],
+["trivia","In tennis, what is a score of zero called?",["Nil","Love","Zero","Duck"],1,"easy"],
+["trivia","How often are the Summer Olympics held?",["Every 2 years","Every 3 years","Every 4 years","Every 5 years"],2,"medium"],
+["trivia","Which country has won the most FIFA World Cups?",["Germany","Argentina","Brazil","Italy"],2,"medium"],
+["trivia","What is the term for scoring three goals in one soccer match?",["Triple","Hat-trick","Treble","Trifecta"],1,"medium"],
+["trivia","In cricket, how many players are on each team?",["9","10","11","12"],2,"medium"],
+["trivia","Which sport is known as 'the sweet science'?",["Wrestling","Boxing","Fencing","Judo"],1,"medium"],
+["trivia","What is the approximate distance of a marathon?",["21 miles","26.2 miles","30 miles","24 miles"],1,"medium"],
+["trivia","In golf, what is one stroke under par called?",["Bogey","Eagle","Birdie","Albatross"],2,"medium"],
+["trivia","Who holds the record for most Olympic gold medals?",["Usain Bolt","Michael Phelps","Carl Lewis","Mark Spitz"],1,"hard"],
+["trivia","Which country is credited with inventing table tennis?",["China","Japan","England","USA"],2,"hard"],
+["trivia","In what year were the first modern Olympic Games held?",["1886","1896","1900","1912"],1,"hard"],
+["trivia","What is the term for a chess move where the king and rook move together?",["En passant","Castling","Check","Gambit"],1,"hard"],
+["trivia","How many players are on a rugby union team?",["13","14","15","16"],2,"hard"],
+["trivia","Which Grand Slam tennis tournament is played on clay courts?",["Wimbledon","US Open","Australian Open","French Open"],3,"hard"],
+],
+Business: [
+["trivia","What does 'CEO' stand for?",["Chief Executive Officer","Chief Economic Officer","Central Executive Office","Corporate Executive Officer"],0,"easy"],
+["trivia","What is money a business earns after expenses called?",["Revenue","Profit","Debt","Capital"],1,"easy"],
+["trivia","What do we call a document listing income and expenses?",["Invoice","Receipt","Budget","Ledger"],2,"easy"],
+["trivia","What is the term for something a company sells?",["Service only","Product","Asset","Liability"],1,"easy"],
+["trivia","What do we call a person who starts a new business?",["Investor","Entrepreneur","Manager","Shareholder"],1,"easy"],
+["trivia","What do banks pay you for keeping money in savings?",["Tax","Fee","Interest","Dividend"],2,"easy"],
+["trivia","What is a company owned by shareholders called?",["Partnership","Sole proprietorship","Corporation","Cooperative"],2,"easy"],
+["trivia","What does 'ROI' stand for?",["Rate of Interest","Return on Investment","Return of Income","Risk of Investment"],1,"medium"],
+["trivia","What term describes a market with only one seller?",["Duopoly","Oligopoly","Monopoly","Competition"],2,"medium"],
+["trivia","What is it called when a company sells shares to the public for the first time?",["Merger","IPO","Buyout","Dividend"],1,"medium"],
+["trivia","What does 'B2B' stand for?",["Business to Buyer","Business to Business","Brand to Brand","Back to Basics"],1,"medium"],
+["trivia","What term describes the total value of goods a country produces?",["GNP","GDP","CPI","ROI"],1,"medium"],
+["trivia","In SWOT analysis, what does the S stand for?",["Strategy","Strengths","Sales","Structure"],1,"medium"],
+["trivia","What do we call a brief document outlining how a business will operate?",["Invoice","Business plan","Balance sheet","Payroll"],1,"medium"],
+["trivia","Who is often called the father of modern management theory?",["Adam Smith","Peter Drucker","Henry Ford","Milton Friedman"],1,"hard"],
+["trivia","Who coined the economic term 'invisible hand'?",["Karl Marx","Adam Smith","John Keynes","David Ricardo"],1,"hard"],
+["trivia","What is it called when one company buys a controlling stake in another?",["Merger","Acquisition","Partnership","IPO"],1,"hard"],
+["trivia","Which financial statement shows assets, liabilities and equity?",["Income statement","Cash flow statement","Balance sheet","Tax return"],2,"hard"],
+["trivia","What does 'B2C' stand for?",["Business to Client","Business to Consumer","Brand to Consumer","Back to Company"],1,"hard"],
+["trivia","What is reducing a workforce to cut costs called?",["Outsourcing","Downsizing","Franchising","Diversifying"],1,"hard"],
+],
+Literature: [
+["trivia","Who wrote 'Romeo and Juliet'?",["Charles Dickens","William Shakespeare","Mark Twain","Jane Austen"],1,"easy"],
+["trivia","What do we call a story that is not true?",["Non-fiction","Biography","Fiction","Memoir"],2,"easy"],
+["trivia","What do we call the person who writes a book?",["Editor","Publisher","Author","Narrator"],2,"easy"],
+["trivia","What is a short Japanese poem with 17 syllables called?",["Sonnet","Haiku","Limerick","Ballad"],1,"easy"],
+["trivia","What do we call the main character in a story?",["Antagonist","Narrator","Protagonist","Author"],2,"easy"],
+["trivia","In Harry Potter, what is the name of the school?",["Camelot","Hogwarts","Narnia","Neverland"],1,"easy"],
+["trivia","What do we call a group of lines in a poem?",["Chapter","Verse only","Stanza","Passage"],2,"easy"],
+["trivia","Who wrote 'Pride and Prejudice'?",["Emily Bronte","Jane Austen","Virginia Woolf","George Eliot"],1,"medium"],
+["trivia","What literary device compares two things using 'like' or 'as'?",["Metaphor","Simile","Alliteration","Hyperbole"],1,"medium"],
+["trivia","Who wrote '1984'?",["Aldous Huxley","George Orwell","Ray Bradbury","H.G. Wells"],1,"medium"],
+["trivia","What do we call the message or lesson of a story?",["Plot","Setting","Theme","Climax"],2,"medium"],
+["trivia","Who wrote 'The Great Gatsby'?",["Ernest Hemingway","F. Scott Fitzgerald","John Steinbeck","William Faulkner"],1,"medium"],
+["trivia","A story told using 'I' is written in what point of view?",["Third person","Second person","First person","Omniscient"],2,"medium"],
+["trivia","What do we call a clever play on words?",["Pun","Metaphor","Irony","Allegory"],0,"medium"],
+["trivia","Who wrote 'War and Peace'?",["Anton Chekhov","Leo Tolstoy","Fyodor Dostoevsky","Ivan Turgenev"],1,"hard"],
+["trivia","Which ancient Greek epic tells of the Trojan War?",["The Odyssey","The Aeneid","The Iliad","Metamorphoses"],2,"hard"],
+["trivia","Who wrote 'One Hundred Years of Solitude'?",["Jorge Luis Borges","Gabriel Garcia Marquez","Pablo Neruda","Isabel Allende"],1,"hard"],
+["trivia","Which literary movement is linked to stream-of-consciousness writing by Virginia Woolf?",["Romanticism","Modernism","Realism","Gothic"],1,"hard"],
+["trivia","Who wrote 'Crime and Punishment'?",["Leo Tolstoy","Anton Chekhov","Fyodor Dostoevsky","Nikolai Gogol"],2,"hard"],
+["trivia","What is a 14-line poem, often about love, called?",["Haiku","Sonnet","Ode","Limerick"],1,"hard"],
+],
+General: [
+["trivia","How many continents are there?",["5","6","7","8"],2,"easy"],
+["trivia","What is the capital of France?",["Berlin","Madrid","Paris","Rome"],2,"easy"],
+["trivia","How many days are in a leap year?",["364","365","366","367"],2,"easy"],
+["trivia","What color is a ripe banana?",["Green","Yellow","Red","Purple"],1,"easy"],
+["trivia","How many hours are in a day?",["12","24","36","48"],1,"easy"],
+["trivia","What is the largest ocean on Earth?",["Atlantic","Indian","Arctic","Pacific"],3,"easy"],
+["trivia","What do bees make?",["Silk","Honey","Milk","Wax only"],1,"easy"],
+["trivia","What is the capital of Japan?",["Osaka","Kyoto","Tokyo","Nagoya"],2,"medium"],
+["trivia","How many bones are in the adult human body?",["186","206","226","246"],1,"medium"],
+["trivia","What is the currency of Japan?",["Won","Yuan","Yen","Ringgit"],2,"medium"],
+["trivia","Which planet is closest to the Sun?",["Venus","Mercury","Earth","Mars"],1,"medium"],
+["trivia","What is the tallest mountain in the world?",["K2","Kangchenjunga","Mount Everest","Denali"],2,"medium"],
+["trivia","Which language has the most native speakers?",["English","Spanish","Mandarin Chinese","Hindi"],2,"medium"],
+["trivia","What is the smallest prime number?",["0","1","2","3"],2,"medium"],
+["trivia","What is the capital of Australia?",["Sydney","Melbourne","Canberra","Perth"],2,"hard"],
+["trivia","In what year did World War II end?",["1943","1944","1945","1946"],2,"hard"],
+["trivia","What is the chemical symbol for gold?",["Go","Gd","Au","Ag"],2,"hard"],
+["trivia","Who was the first person to walk on the Moon?",["Buzz Aldrin","Neil Armstrong","Yuri Gagarin","John Glenn"],1,"hard"],
+["trivia","What is the longest river in the world?",["Amazon","Nile","Yangtze","Mississippi"],1,"hard"],
+["trivia","What is the approximate speed of light?",["150,000 km/s","300,000 km/s","450,000 km/s","600,000 km/s"],1,"hard"],
+],
+};
+
+const TOTAL_Q = 30;
+const INTEREST_LABELS = {Science:"Science & Technology", Arts:"Arts & Design", Sports:"Sports", Business:"Business", Literature:"Literature", General:"General Knowledge"};
+const DIFF_LABELS = {easy:"Easy", medium:"Medium", hard:"Hard", mixed:"Mixed"};
+const TYPE_LABELS = {pattern:"Pattern", logic:"Logic", verbal:"Verbal", visual:"Visual", trivia:"Trivia"};
+
+function shuffle(a){ const arr=a.slice(); for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
+
+function buildPool(interestKey, difficulty){
+  const raw = SHARED.concat(TRIVIA[interestKey] || []);
+  const asObj = raw.map(r=>({type:r[0], text:r[1], opts:r[2], a:r[3], diff:r[4]}));
+  const groups = { easy:[], medium:[], hard:[] };
+  asObj.forEach(q=>groups[q.diff].push(q));
+  Object.keys(groups).forEach(k=>groups[k]=shuffle(groups[k]));
+  let order;
+  if(difficulty==="easy") order=["easy","medium","hard"];
+  else if(difficulty==="hard") order=["hard","medium","easy"];
+  else if(difficulty==="medium") order=["medium","easy","hard"];
+  else order=["mixed"];
+  let combined;
+  if(difficulty==="mixed"){
+    combined = shuffle(asObj);
+  } else {
+    combined = order.flatMap(k=>groups[k]);
+  }
+  return shuffle(combined.slice(0, TOTAL_Q));
+}
+
+const genderRow = document.getElementById("genderRow");
+genderRow.addEventListener("click", e=>{
+  const chip=e.target.closest(".chip"); if(!chip) return;
+  [...genderRow.children].forEach(c=>c.classList.remove("active"));
+  chip.classList.add("active"); state.gender=chip.dataset.v; checkIntroValid();
+});
+const diffRow = document.getElementById("diffRow");
+diffRow.addEventListener("click", e=>{
+  const chip=e.target.closest(".chip"); if(!chip) return;
+  [...diffRow.children].forEach(c=>c.classList.remove("active"));
+  chip.classList.add("active"); state.difficulty=chip.dataset.v; checkIntroValid();
+});
+document.getElementById("fAge").addEventListener("input", checkIntroValid);
+function checkIntroValid(){
+  const age=parseInt(document.getElementById("fAge").value,10);
+  document.getElementById("startBtn").disabled = !(state.gender && state.difficulty && age>0 && age<130);
+}
+document.getElementById("startBtn").addEventListener("click", ()=>{
+  state.interest = document.getElementById("fInterest").value;
+  state.age = parseInt(document.getElementById("fAge").value,10);
+  state.pool = buildPool(state.interest, state.difficulty);
+  document.getElementById("screen-intro").classList.add("hidden");
+  document.getElementById("screen-quiz").classList.remove("hidden");
+  renderQuestion();
+});
+
+function renderQuestion(){
+  const q = state.pool[state.idx];
+  state.chosen=null;
+  document.getElementById("nextBtn").disabled=true;
+  document.getElementById("progFill").style.width=((state.idx)/state.pool.length*100)+"%";
+  document.getElementById("qMeta").textContent = `Question ${state.idx+1} of ${state.pool.length} · ${q.diff}`;
+  document.getElementById("qText").innerHTML=q.text;
+  const optsEl=document.getElementById("qOpts");
+  optsEl.innerHTML="";
+  q.opts.forEach((opt,i)=>{
+    const b=document.createElement("button");
+    b.type="button"; b.className="opt"; b.innerHTML=opt;
+    b.addEventListener("click", ()=>{
+      [...optsEl.children].forEach(c=>c.classList.remove("chosen"));
+      b.classList.add("chosen"); state.chosen=i;
+      document.getElementById("nextBtn").disabled=false;
+    });
+    optsEl.appendChild(b);
+  });
+}
+document.getElementById("nextBtn").addEventListener("click", ()=>{
+  const q=state.pool[state.idx];
+  state.answers.push({correct: state.chosen===q.a, type:q.type, diff:q.diff});
+  state.idx++;
+  if(state.idx < state.pool.length) renderQuestion(); else finish();
+});
+
+function finish(){
+  document.getElementById("screen-quiz").classList.add("hidden");
+  document.getElementById("screen-result").classList.remove("hidden");
+  const total=state.answers.length;
+  const correct=state.answers.filter(a=>a.correct).length;
+  const wrong=total-correct;
+  const pctCorrect=correct/total;
+  let iq=Math.round(100 + (pctCorrect-0.5)*2*30);
+  iq=Math.max(70, Math.min(145, iq));
+  const z=(iq-100)/15;
+  const percentile=Math.round(normalCDF(z)*1000)/10;
+  document.getElementById("iqNum").textContent=iq;
+  document.getElementById("sCorrect").textContent=correct;
+  document.getElementById("sWrong").textContent=wrong;
+  document.getElementById("sTotal").textContent=total;
+  document.getElementById("pctLine").innerHTML=`Based on this quiz, you scored higher than approximately <b style="color:var(--accent)">${percentile}%</b> of people.`;
+  document.getElementById("resultMeta").textContent = `${INTEREST_LABELS[state.interest]} · ${DIFF_LABELS[state.difficulty]} difficulty`;
+  const breakdown = {};
+  state.answers.forEach(a=>{
+    if(!breakdown[a.type]) breakdown[a.type]={correct:0, total:0};
+    breakdown[a.type].total++;
+    if(a.correct) breakdown[a.type].correct++;
+  });
+  drawBreakdownChart(breakdown);
+}
+function normalCDF(z){ return 0.5*(1+erf(z/Math.SQRT2)); }
+function erf(x){
+  const sign=x<0?-1:1; x=Math.abs(x);
+  const a1=0.254829592,a2=-0.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=0.3275911;
+  const t=1/(1+p*x);
+  const y=1-(((((a5*t+a4)*t)+a3)*t+a2)*t+a1)*t*Math.exp(-x*x);
+  return sign*y;
+}
+function drawBreakdownChart(breakdown){
+  const canvas=document.getElementById("chart");
+  const ctx=canvas.getContext("2d");
+  const types=Object.keys(breakdown);
+  const rowH=38, topPad=10, w=canvas.clientWidth||500;
+  const h=topPad + types.length*rowH + 10;
+  canvas.width=w; canvas.height=h;
+  ctx.clearRect(0,0,w,h);
+  const labelW=78, rightPad=44, barMaxW=w-labelW-rightPad;
+  types.forEach((t,i)=>{
+    const y=topPad + i*rowH;
+    const d=breakdown[t];
+    ctx.fillStyle="#9A9FC2"; ctx.font="13px -apple-system,sans-serif"; ctx.textAlign="left";
+    ctx.fillText(TYPE_LABELS[t]||t, 0, y+18);
+    const trackY=y+6, trackH=16;
+    ctx.fillStyle="#141834";
+    ctx.fillRect(labelW, trackY, barMaxW, trackH);
+    const correctW = (d.correct/d.total)*barMaxW;
+    const wrongW = ((d.total-d.correct)/d.total)*barMaxW;
+    ctx.fillStyle="#5FAE7A";
+    ctx.fillRect(labelW, trackY, correctW, trackH);
+    ctx.fillStyle="#D9694F";
+    ctx.fillRect(labelW+correctW, trackY, wrongW, trackH);
+    ctx.fillStyle="#F2EFE6"; ctx.font="600 12px -apple-system,sans-serif"; ctx.textAlign="left";
+    ctx.fillText(`${d.correct}/${d.total}`, labelW+barMaxW+8, y+18);
+  });
+}
+document.getElementById("retryBtn").addEventListener("click", ()=>{
+  state.idx=0; state.answers=[]; state.chosen=null;
+  document.getElementById("screen-result").classList.add("hidden");
+  document.getElementById("screen-intro").classList.remove("hidden");
+});
+</script>
+</body>
+</html>

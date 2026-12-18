@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abdulrehman — Websites for Faisalabad Shops</title>
+<meta name="description" content="Websites and Python automation for Faisalabad shops, with customers ordering straight on WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7EBDD;--ink:#2B1B14;--acc:#A64B36;--card:#FFF9F1;--line:rgba(43,27,20,.14)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.15}
+a{color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+section{padding:72px 0}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:var(--acc);z-index:20}
+nav{position:sticky;top:0;z-index:10;background:rgba(247,235,221,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;height:58px}
+nav b{font-family:Fraunces,serif;font-size:1.15rem}
+nav div a{margin-left:18px;text-decoration:none;font-size:.95rem}
+.btn{display:inline-block;padding:13px 22px;border-radius:10px;font-weight:600;text-decoration:none;border:2px solid var(--ink);transition:.2s}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:hover{transform:translateY(-2px)}
+.hero{padding:84px 0 64px}
+.hero small{color:var(--acc);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.hero h1{font-size:clamp(2.1rem,6vw,3.7rem);font-weight:800;margin:12px 0 18px;max-width:760px}
+.hero p{max-width:600px;font-size:1.1rem;margin-bottom:28px}
+.hero .btn{margin:0 10px 10px 0}
+h2{font-size:clamp(1.7rem,4vw,2.3rem);margin-bottom:10px}
+.lead{max-width:600px;margin-bottom:32px}
+/* scrollytelling steps */
+.steps{display:grid;gap:22px}
+.step{display:grid;grid-template-columns:90px 1fr;gap:18px;padding:26px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.step .n{font-family:Fraunces,serif;font-size:3.2rem;font-weight:800;color:var(--acc);line-height:1}
+.step h3{font-size:1.4rem;margin-bottom:6px}
+.rv{opacity:0;transform:translateY(34px);transition:opacity .7s,transform .7s}
+.rv.in{opacity:1;transform:none}
+/* projects */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.shot{height:170px;background:linear-gradient(135deg,var(--ink),var(--acc));display:grid;place-items:center;font-size:3rem;position:relative}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .b{padding:20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tag{font-size:.75rem;font-weight:600;color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
+.card h3{font-size:1.3rem}
+.card p{font-size:.95rem}
+.card p b{color:var(--acc)}
+.acts{margin-top:auto;padding-top:10px;display:flex;gap:10px;flex-wrap:wrap}
+.acts .btn{padding:9px 16px;font-size:.9rem;border-width:1.5px}
+.feat{grid-column:1/-1}
+@media(min-width:760px){.feat{flex-direction:row}.feat .shot{height:auto;width:42%}}
+/* about */
+.about{display:grid;grid-template-columns:240px 1fr;gap:32px;align-items:center}
+.about img{width:100%;border-radius:16px;aspect-ratio:3/4;object-fit:cover;object-position:top}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips span{border:1px solid var(--line);background:var(--card);padding:5px 12px;border-radius:99px;font-size:.88rem}
+@media(max-width:640px){.about{grid-template-columns:1fr}.about img{max-width:220px}.step{grid-template-columns:1fr}nav div a:not(.keep){display:none}}
+/* contact */
+.contact{background:var(--ink);color:var(--bg);text-align:center;border-radius:20px;padding:54px 20px}
+.contact p{max-width:520px;margin:10px auto 26px}
+.contact .btn{border-color:var(--bg);color:var(--bg);margin:4px}
+.contact .btn.p{color:#fff;border-color:var(--acc)}
+footer{text-align:center;padding:28px 0 90px;font-size:.85rem;opacity:.7}
+.wa{position:fixed;right:18px;bottom:18px;z-index:15;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;padding:13px 20px;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<nav><div class="wrap"><b>Abdulrehman</b><div><a href="#work">Work</a><a href="#about">About</a><a class="keep" href="#contact"><b>Contact</b></a></div></div></nav>
+
+<header class="hero"><div class="wrap">
+  <small>Faisalabad · Web Developer · Python</small>
+  <h1>A website for your shop that turns visitors into WhatsApp orders.</h1>
+  <p>I build fast, clean websites for bakeries, clothing and mobile shops in Faisalabad, using HTML, CSS and Python. See a sample first, then decide.</p>
+  <a class="btn p" data-wa="Assalam o Alaikum, I would like a website for my shop.">Chat on WhatsApp</a>
+  <a class="btn" href="#work">See my work</a>
+</div></header>
+
+<section id="work" style="padding-top:20px"><div class="wrap">
+  <h2>The problem, and the fix</h2>
+  <p class="lead">Scroll down to see how a website helps a shop.</p>
+  <div class="steps">
+    <div class="step rv"><div class="n">01</div><div><h3>The problem</h3><p>Customers message on Instagram or WhatsApp and keep asking the same things: what is the price, where is the menu, what are the timings. Orders get lost in the chat.</p></div></div>
+    <div class="step rv"><div class="n">02</div><div><h3>The fix</h3><p>One clean website with the menu, photos and prices in one place. The customer builds a cart, taps "Order", and a ready message opens on WhatsApp.</p></div></div>
+    <div class="step rv"><div class="n">03</div><div><h3>What you get</h3><p>Orders arrive directly on your WhatsApp, new customers can find your menu on Google, and you stop sending the same price list again and again.</p></div></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <h2>Projects</h2>
+  <p class="lead">For each project: what the problem was, what I built, and the technology used.</p>
+  <div class="grid">
+
+    <article class="card feat rv">
+      <div class="shot">🥐<img src="shots/bakery.jpg" alt="AR &amp; A Bakery website" onerror="this.remove()"></div>
+      <div class="b">
+        <span class="tag">Shop website · Sample</span>
+        <h3>AR &amp; A Bakery</h3>
+        <p><b>Problem:</b> a bakery's menu and orders are scattered across DMs and phone calls.</p>
+        <p><b>Solution:</b> a 36-item menu with search, categories, cart, coupon code and direct WhatsApp ordering. It also has a custom cake order form.</p>
+        <p><b>Technology:</b> HTML, CSS, JavaScript.</p>
+        <p style="font-size:.82rem;opacity:.75">This is a sample. The name and prices are for demo only.</p>
+        <div class="acts"><a class="btn p" href="bakery/">Live demo</a><a class="btn" data-gh="bakery">Code</a></div>
+      </div>
+    </article>
+
+    <article class="card rv">
+      <div class="shot">🧠<img src="shots/mindscope.jpg" alt="MindScope IQ quiz" onerror="this.remove()"></div>
+      <div class="b">
+        <span class="tag">Web app</span>
+        <h3>MindScope IQ Quiz</h3>
+        <p><b>Problem:</b> online quizzes are often long and confusing.</p>
+        <p><b>Solution:</b> pick an interest and difficulty, answer 30 questions, and get an estimated score at the end (not a clinical test).</p>
+        <p><b>Technology:</b> HTML, CSS, JavaScript.</p>
+        <div class="acts"><a class="btn p" href="mindscope/">Live demo</a><a class="btn" data-gh="mindscope">Code</a></div>
+      </div>
+    </article>
+
+    <article class="card rv">
+      <div class="shot">♟️<img src="shots/chess.jpg" alt="Chess game" onerror="this.remove()"></div>
+      <div class="b">
+        <span class="tag">Game</span>
+        <h3>Chess</h3>
+        <p><b>Problem:</b> playing chess in the browser without installing anything.</p>
+        <p><b>Solution:</b> a full chess board with move logic, all in a single page.</p>
+        <p><b>Technology:</b> HTML, CSS, JavaScript.</p>
+        <div class="acts"><a class="btn p" href="chess/">Live demo</a><a class="btn" data-gh="chess">Code</a></div>
+      </div>
+    </article>
+
+    <article class="card rv">
+      <div class="shot">🧟<img src="shots/zombie.jpg" alt="Zombie Shooter game" onerror="this.remove()"></div>
+      <div class="b">
+        <span class="tag">Game</span>
+        <h3>Zombie Shooter</h3>
+        <p><b>Problem:</b> a shooter game that can be played with touch controls, not only a keyboard.</p>
+        <p><b>Solution:</b> on-screen move and fire buttons, a sound toggle and a new game option.</p>
+        <p><b>Technology:</b> HTML, CSS, JavaScript (canvas).</p>
+        <div class="acts"><a class="btn p" href="zombie/">Live demo</a><a class="btn" data-gh="zombie">Code</a></div>
+      </div>
+    </article>
+
+  </div>
+</div></section>
+
+<section id="about" style="padding-top:0"><div class="wrap about rv">
+  <img src="assets/me.jpg" alt="Abdulrehman">
+  <div>
+    <h2>About me</h2>
+    <p>I am Abdulrehman, from Faisalabad. I am a Computer Science student working on Python and web development. My goal is to give every shop a clean, fast website that makes ordering easy for customers.</p>
+    <div class="chips"><span>HTML</span><span>CSS</span><span>Python</span></div>
+  </div>
+</div></section>
+
+<section id="contact" style="padding-top:0"><div class="wrap">
+  <div class="contact rv">
+    <h2>Get a website for your shop</h2>
+    <p>Send me your shop name and what you sell on WhatsApp. I will tell you what can be built.</p>
+    <a class="btn p" data-wa="Assalam o Alaikum, I would like a website for my shop.">WhatsApp</a>
+    <a class="btn" data-gh="">GitHub</a>
+  </div>
+</div></section>
+
+<footer>© 2026 Abdulrehman · Faisalabad, Pakistan</footer>
+<a class="wa" data-wa="Assalam o Alaikum, I have a question about a website.">WhatsApp</a>
+
+<script>
+/* ===== Change only these 2 things ===== */
+const WHATSAPP = "923216028564";                         // 92 + number (without the 0)
+const GITHUB   = "https://github.com/YOUR-USERNAME/portfolio"; // your GitHub repo link
+/* ================================================== */
+document.querySelectorAll('[data-wa]').forEach(a=>{
+  a.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(a.dataset.wa);a.target="_blank";a.rel="noopener";});
+document.querySelectorAll('[data-gh]').forEach(a=>{
+  a.href=a.dataset.gh?GITHUB+"/tree/main/"+a.dataset.gh:GITHUB;a.target="_blank";a.rel="noopener";});
+const bar=document.getElementById('bar');
+addEventListener('scroll',()=>{const h=document.documentElement;
+  bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';},{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+'ms';io.observe(el)});
+</script>
+</body>
+</html>

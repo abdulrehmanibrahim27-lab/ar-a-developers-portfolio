@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<circle cx="100" cy="100" r="96" fill="#493025" stroke="#C88752" stroke-width="6"/>
+<path d="M55 125 Q100 55 145 125" fill="none" stroke="#DDBB83" stroke-width="6" stroke-linecap="round"/>
+<circle cx="100" cy="84" r="12" fill="#A64B36"/>
+<text x="100" y="152" text-anchor="middle" fill="#F7EBDD" font-size="44" font-weight="800" font-family="Georgia, serif">A&amp;A</text>
+<text x="100" y="176" text-anchor="middle" fill="#DDBB83" font-size="16" letter-spacing="6" font-family="Arial, sans-serif">BAKERY</text>
+</svg>
